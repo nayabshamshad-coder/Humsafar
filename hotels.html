@@ -1,0 +1,1597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotels - Humsafar Travel</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Hotels Page Specific CSS -->
+    <style>
+        :root {
+            --hotel-primary: #2563eb;
+            --hotel-secondary: #1e40af;
+            --hotel-accent: #f59e0b;
+        }
+        
+        .page-header {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                        url('https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 120px 0 60px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .hotel-search-box {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            margin-top: -50px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .hotel-card {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            height: 100%;
+        }
+        
+        .hotel-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        .hotel-card img {
+            height: 220px;
+            object-fit: cover;
+            width: 100%;
+        }
+        
+        .hotel-card .card-body {
+            padding: 1.5rem;
+        }
+        
+        .hotel-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--hotel-primary);
+        }
+        
+        .hotel-rating {
+            color: var(--hotel-accent);
+        }
+        
+        .hotel-features {
+            list-style: none;
+            padding: 0;
+            margin: 1rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .hotel-features li {
+            background: #f1f5f9;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+        
+        .filter-section {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            position: sticky;
+            top: 100px;
+        }
+        
+        .filter-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .filter-group h6 {
+            color: #1e293b;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+        
+        .star-rating {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .star-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 5px 0;
+        }
+        
+        .star-checkbox input {
+            margin: 0;
+        }
+        
+        .star-checkbox .stars {
+            color: var(--hotel-accent);
+        }
+        
+        .hotel-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--hotel-primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .amenity-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 1rem;
+        }
+        
+        .amenity-list li {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .amenity-list i {
+            color: var(--hotel-primary);
+            width: 20px;
+        }
+        
+        .price-slider {
+            width: 100%;
+            margin: 15px 0;
+        }
+        
+        .price-range {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+        
+        .view-map-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 1000;
+            background: var(--hotel-primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 25px;
+            box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+        
+        .view-map-btn:hover {
+            background: var(--hotel-secondary);
+            transform: translateY(-2px);
+        }
+        
+        .city-tabs {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+            scrollbar-width: none;
+        }
+        
+        .city-tabs::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .city-tab {
+            flex: 0 0 auto;
+            padding: 10px 20px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 25px;
+            font-weight: 500;
+            color: #475569;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .city-tab.active {
+            background: var(--hotel-primary);
+            color: white;
+        }
+        
+        .city-tab:hover:not(.active) {
+            background: #e2e8f0;
+        }
+        
+        /* Room Selection Modal */
+        .room-option {
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .room-option.selected {
+            border-color: var(--hotel-primary);
+            background: rgba(37, 99, 235, 0.05);
+        }
+        
+        .room-option:hover {
+            border-color: var(--hotel-primary);
+        }
+        
+        .room-type {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+        
+        .room-features {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 1rem;
+        }
+        
+        .room-price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--hotel-primary);
+        }
+        
+        /* Booking Progress Bar */
+        .booking-progress {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        
+        .booking-progress::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #e2e8f0;
+            z-index: 1;
+        }
+        
+        .progress-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            z-index: 2;
+            background: white;
+            padding: 0 10px;
+        }
+        
+        .step-number {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            color: #64748b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+        }
+        
+        .progress-step.active .step-number {
+            background: var(--hotel-primary);
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            font-weight: 500;
+        }
+        
+        .progress-step.active .step-label {
+            color: var(--hotel-primary);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-plane"></i> HUMSAFAR
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html"><i class="fas fa-home"></i> Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="tours.html"><i class="fas fa-map-marked-alt"></i> Tours</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="hotels.html"><i class="fas fa-hotel"></i> Hotels</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="flights.html"><i class="fas fa-plane"></i> Flights</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="cars.html"><i class="fas fa-car"></i> Cars</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html"><i class="fas fa-info-circle"></i> About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="contact.html"><i class="fas fa-phone"></i> Contact</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>Find Your Perfect Stay</h1>
+            <p>Discover hotels across Afghanistan at the best prices</p>
+        </div>
+    </div>
+
+    <!-- Hotel Search Form -->
+    <div class="container">
+        <div class="hotel-search-box">
+            <form id="hotelSearchForm">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label>Destination</label>
+                        <select class="form-control" id="hotelDestination" required>
+                            <option value="">Select City</option>
+                            <option value="kabul">Kabul</option>
+                            <option value="kandahar">Kandahar</option>
+                            <option value="herat">Herat</option>
+                            <option value="mazar">Mazar-e-Sharif</option>
+                            <option value="jalalabad">Jalalabad</option>
+                            <option value="kunduz">Kunduz</option>
+                            <option value="bamyan">Bamyan</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Check-in</label>
+                        <input type="date" class="form-control" id="checkinDate" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Check-out</label>
+                        <input type="date" class="form-control" id="checkoutDate" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Rooms</label>
+                        <select class="form-control" id="rooms">
+                            <option>1 Room</option>
+                            <option>2 Rooms</option>
+                            <option>3 Rooms</option>
+                            <option>4+ Rooms</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Adults</label>
+                        <select class="form-control" id="adults">
+                            <option>1 Adult</option>
+                            <option>2 Adults</option>
+                            <option>3 Adults</option>
+                            <option>4 Adults</option>
+                            <option>5+ Adults</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Children</label>
+                        <select class="form-control" id="children">
+                            <option>0 Children</option>
+                            <option>1 Child</option>
+                            <option>2 Children</option>
+                            <option>3 Children</option>
+                            <option>4+ Children</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label>Sort By</label>
+                        <select class="form-control" id="sortBy">
+                            <option value="recommended">Recommended</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="rating">Guest Rating</option>
+                            <option value="stars">Star Rating</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-search"></i> Search Hotels
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- City Tabs -->
+    <div class="container">
+        <div class="city-tabs">
+            <button class="city-tab active" data-city="all">All Cities</button>
+            <button class="city-tab" data-city="kabul">Kabul</button>
+            <button class="city-tab" data-city="kandahar">Kandahar</button>
+            <button class="city-tab" data-city="herat">Herat</button>
+            <button class="city-tab" data-city="mazar">Mazar-e-Sharif</button>
+            <button class="city-tab" data-city="jalalabad">Jalalabad</button>
+            <button class="city-tab" data-city="kunduz">Kunduz</button>
+            <button class="city-tab" data-city="bamyan">Bamyan</button>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container py-4">
+        <div class="row">
+            <!-- Filters Sidebar -->
+            <div class="col-lg-3">
+                <div class="filter-section">
+                    <h5 class="mb-4">Filters</h5>
+                    
+                    <!-- Price Range -->
+                    <div class="filter-group">
+                        <h6>Price Range (per night)</h6>
+                        <input type="range" class="form-control price-slider" id="priceSlider" min="20" max="500" step="10" value="500">
+                        <div class="price-range">
+                            <span>$20</span>
+                            <span id="currentPrice">$500</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Star Rating -->
+                    <div class="filter-group">
+                        <h6>Star Rating</h6>
+                        <div class="star-rating">
+                            <div class="star-checkbox">
+                                <input type="checkbox" id="star5" name="stars" value="5">
+                                <label for="star5" class="stars">
+                                    ★★★★★ <span class="text-muted">(5 stars)</span>
+                                </label>
+                            </div>
+                            <div class="star-checkbox">
+                                <input type="checkbox" id="star4" name="stars" value="4">
+                                <label for="star4" class="stars">
+                                    ★★★★☆ <span class="text-muted">(4 stars)</span>
+                                </label>
+                            </div>
+                            <div class="star-checkbox">
+                                <input type="checkbox" id="star3" name="stars" value="3" checked>
+                                <label for="star3" class="stars">
+                                    ★★★☆☆ <span class="text-muted">(3 stars)</span>
+                                </label>
+                            </div>
+                            <div class="star-checkbox">
+                                <input type="checkbox" id="star2" name="stars" value="2">
+                                <label for="star2" class="stars">
+                                    ★★☆☆☆ <span class="text-muted">(2 stars)</span>
+                                </label>
+                            </div>
+                            <div class="star-checkbox">
+                                <input type="checkbox" id="star1" name="stars" value="1">
+                                <label for="star1" class="stars">
+                                    ★☆☆☆☆ <span class="text-muted">(1 star)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Amenities -->
+                    <div class="filter-group">
+                        <h6>Amenities</h6>
+                        <div class="amenity-list">
+                            <li><input type="checkbox" id="wifi" name="amenities" value="wifi"> <i class="fas fa-wifi"></i> <label for="wifi">Free WiFi</label></li>
+                            <li><input type="checkbox" id="pool" name="amenities" value="pool"> <i class="fas fa-swimming-pool"></i> <label for="pool">Swimming Pool</label></li>
+                            <li><input type="checkbox" id="parking" name="amenities" value="parking"> <i class="fas fa-parking"></i> <label for="parking">Free Parking</label></li>
+                            <li><input type="checkbox" id="spa" name="amenities" value="spa"> <i class="fas fa-spa"></i> <label for="spa">Spa</label></li>
+                            <li><input type="checkbox" id="gym" name="amenities" value="gym"> <i class="fas fa-dumbbell"></i> <label for="gym">Gym</label></li>
+                            <li><input type="checkbox" id="breakfast" name="amenities" value="breakfast" checked> <i class="fas fa-utensils"></i> <label for="breakfast">Breakfast</label></li>
+                            <li><input type="checkbox" id="ac" name="amenities" value="ac"> <i class="fas fa-snowflake"></i> <label for="ac">Air Conditioning</label></li>
+                            <li><input type="checkbox" id="restaurant" name="amenities" value="restaurant"> <i class="fas fa-utensils"></i> <label for="restaurant">Restaurant</label></li>
+                        </div>
+                    </div>
+                    
+                    <!-- Hotel Type -->
+                    <div class="filter-group">
+                        <h6>Hotel Type</h6>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="hotelType1" name="hotelType" value="hotel" checked>
+                            <label class="form-check-label" for="hotelType1">Hotels</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="hotelType2" name="hotelType" value="guesthouse">
+                            <label class="form-check-label" for="hotelType2">Guest Houses</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="hotelType3" name="hotelType" value="apartment">
+                            <label class="form-check-label" for="hotelType3">Apartments</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="hotelType4" name="hotelType" value="resort">
+                            <label class="form-check-label" for="hotelType4">Resorts</label>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-outline-primary w-100" onclick="applyHotelFilters()">
+                        <i class="fas fa-filter"></i> Apply Filters
+                    </button>
+                    <button class="btn btn-link w-100 mt-2" onclick="resetHotelFilters()">
+                        Reset Filters
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Hotels Listing -->
+            <div class="col-lg-9">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 id="hotelsCount">Loading Hotels...</h4>
+                    <div class="d-flex gap-2">
+                        <select class="form-control form-control-sm" style="width: auto;" onchange="sortHotels(this.value)">
+                            <option value="recommended">Sort: Recommended</option>
+                            <option value="price-low">Price: Low to High</option>
+                            <option value="price-high">Price: High to Low</option>
+                            <option value="rating">Guest Rating</option>
+                            <option value="stars">Star Rating</option>
+                        </select>
+                        <button class="btn btn-outline-primary btn-sm" onclick="toggleView()">
+                            <i class="fas fa-th-large"></i> Grid
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="row" id="hotelsContainer">
+                    <!-- Hotels will be loaded here -->
+                </div>
+                
+                <!-- Loading Indicator -->
+                <div id="loadingIndicator" class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Loading hotels...</p>
+                </div>
+                
+                <!-- Load More Button -->
+                <div class="text-center mt-4" id="loadMoreContainer" style="display: none;">
+                    <button class="btn btn-primary" onclick="loadMoreHotels()">
+                        <i class="fas fa-plus"></i> Load More Hotels
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5><i class="fas fa-plane"></i> HUMSAFAR</h5>
+                    <p>Complete travel solution for all your needs.</p>
+                    <div class="social-links">
+                        <a href="#"><i class="fab fa-facebook"></i></a>
+                        <a href="#"><i class="fab fa-twitter"></i></a>
+                        <a href="#"><i class="fab fa-instagram"></i></a>
+                        <a href="#"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul>
+                        <li><a href="tours.html">Tour Packages</a></li>
+                        <li><a href="hotels.html">Hotel Booking</a></li>
+                        <li><a href="flights.html">Flight Tickets</a></li>
+                        <li><a href="cars.html">Car Rental</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Contact Us</h5>
+                    <p><i class="fas fa-phone"></i> +93 123 456 789</p>
+                    <p><i class="fas fa-envelope"></i> info@humsafar.com</p>
+                    <p><i class="fas fa-map-marker-alt"></i> Kabul, Afghanistan</p>
+                </div>
+            </div>
+            <hr>
+            <p class="text-center">&copy; 2024 Humsafar Travel. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Hotel Detail Modal -->
+    <div class="modal fade" id="hotelDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="hotelModalTitle">Hotel Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="hotelModalBody">
+                    <!-- Content loaded by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal fade" id="bookingModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Book Hotel</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body" id="bookingModalBody">
+                    <!-- Booking steps loaded by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Map Button -->
+    <button class="view-map-btn" id="viewMapBtn" onclick="showHotelMap()">
+        <i class="fas fa-map-marked-alt"></i> View on Map
+    </button>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Hotels Page JavaScript -->
+    <script>
+        // Real Afghanistan Hotels Data
+        const hotelsData = [
+            {
+                id: 1,
+                name: "Serena Hotel Kabul",
+                city: "kabul",
+                address: "Froshgah Street, Kabul",
+                price: 250,
+                rating: 4.8,
+                stars: 5,
+                image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Luxury hotel in the heart of Kabul with excellent amenities and security.",
+                amenities: ["wifi", "parking", "spa", "gym", "restaurant", "ac", "breakfast", "pool"],
+                type: "hotel",
+                rooms: [
+                    { type: "Deluxe Room", price: 250, features: ["King Bed", "City View", "Free Breakfast"], maxGuests: 2 },
+                    { type: "Executive Suite", price: 400, features: ["King Bed", "Living Area", "Bathtub"], maxGuests: 3 },
+                    { type: "Presidential Suite", price: 800, features: ["2 Bedrooms", "Dining Area", "Butler Service"], maxGuests: 4 }
+                ],
+                coordinates: [34.531, 69.136]
+            },
+            {
+                id: 2,
+                name: "Safi Landmark Hotel",
+                city: "kabul",
+                address: "Darulaman Road, Kabul",
+                price: 180,
+                rating: 4.5,
+                stars: 4,
+                image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Modern hotel with great views of the city and comfortable rooms.",
+                amenities: ["wifi", "parking", "gym", "restaurant", "ac", "breakfast"],
+                type: "hotel",
+                rooms: [
+                    { type: "Standard Room", price: 180, features: ["Queen Bed", "Mountain View"], maxGuests: 2 },
+                    { type: "Superior Room", price: 220, features: ["King Bed", "Balcony", "Free Breakfast"], maxGuests: 2 }
+                ],
+                coordinates: [34.515, 69.176]
+            },
+            {
+                id: 3,
+                name: "Kandahar Guest House",
+                city: "kandahar",
+                address: "Main Bazaar Road, Kandahar",
+                price: 80,
+                rating: 4.2,
+                stars: 3,
+                image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Comfortable guest house with traditional Afghan hospitality.",
+                amenities: ["wifi", "parking", "breakfast"],
+                type: "guesthouse",
+                rooms: [
+                    { type: "Single Room", price: 80, features: ["Single Bed", "Private Bathroom"], maxGuests: 1 },
+                    { type: "Double Room", price: 120, features: ["Double Bed", "Private Bathroom"], maxGuests: 2 }
+                ],
+                coordinates: [31.628, 65.737]
+            },
+            {
+                id: 4,
+                name: "Herat Continental Hotel",
+                city: "herat",
+                address: "Herat City Center",
+                price: 120,
+                rating: 4.3,
+                stars: 4,
+                image: "https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Modern hotel with traditional Herati architecture and design.",
+                amenities: ["wifi", "parking", "restaurant", "ac", "breakfast"],
+                type: "hotel",
+                rooms: [
+                    { type: "Standard Room", price: 120, features: ["Double Bed", "City View"], maxGuests: 2 },
+                    { type: "Family Room", price: 180, features: ["2 Double Beds", "Extra Space"], maxGuests: 4 }
+                ],
+                coordinates: [34.353, 62.204]
+            },
+            {
+                id: 5,
+                name: "Mazar Hotel & Resort",
+                city: "mazar",
+                address: "Near Blue Mosque, Mazar-e-Sharif",
+                price: 150,
+                rating: 4.6,
+                stars: 4,
+                image: "https://images.unsplash.com/photo-1564501049418-3c27787d01e8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Luxury resort with beautiful gardens and pool near the Blue Mosque.",
+                amenities: ["wifi", "parking", "pool", "spa", "restaurant", "ac", "breakfast"],
+                type: "resort",
+                rooms: [
+                    { type: "Garden View Room", price: 150, features: ["Double Bed", "Garden View", "Balcony"], maxGuests: 2 },
+                    { type: "Pool View Suite", price: 250, features: ["King Bed", "Pool View", "Living Area"], maxGuests: 3 }
+                ],
+                coordinates: [36.707, 67.112]
+            },
+            {
+                id: 6,
+                name: "Jalalabad City Hotel",
+                city: "jalalabad",
+                address: "City Center, Jalalabad",
+                price: 90,
+                rating: 4.0,
+                stars: 3,
+                image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Comfortable hotel in the center of Jalalabad with easy access to markets.",
+                amenities: ["wifi", "parking", "restaurant", "ac"],
+                type: "hotel",
+                rooms: [
+                    { type: "Standard Room", price: 90, features: ["Double Bed", "City View"], maxGuests: 2 },
+                    { type: "Executive Room", price: 130, features: ["King Bed", "Work Desk", "Free Breakfast"], maxGuests: 2 }
+                ],
+                coordinates: [34.426, 70.452]
+            },
+            {
+                id: 7,
+                name: "Kunduz Business Hotel",
+                city: "kunduz",
+                address: "Kunduz City",
+                price: 70,
+                rating: 3.8,
+                stars: 3,
+                image: "https://images.unsplash.com/photo-1611892440504-42a792e24d32?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Business-friendly hotel with meeting facilities and good connectivity.",
+                amenities: ["wifi", "parking", "restaurant", "ac"],
+                type: "hotel",
+                rooms: [
+                    { type: "Single Room", price: 70, features: ["Single Bed", "Work Desk"], maxGuests: 1 },
+                    { type: "Double Room", price: 100, features: ["Double Bed", "Work Desk", "Free WiFi"], maxGuests: 2 }
+                ],
+                coordinates: [36.728, 68.857]
+            },
+            {
+                id: 8,
+                name: "Bamyan Eco Lodge",
+                city: "bamyan",
+                address: "Bamyan Valley",
+                price: 60,
+                rating: 4.7,
+                stars: 2,
+                image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Eco-friendly lodge with stunning views of the Buddha cliffs and valley.",
+                amenities: ["wifi", "parking", "breakfast"],
+                type: "guesthouse",
+                rooms: [
+                    { type: "Mountain View Room", price: 60, features: ["Double Bed", "Mountain View", "Eco-friendly"], maxGuests: 2 },
+                    { type: "Family Bungalow", price: 120, features: ["2 Rooms", "Kitchenette", "Private Garden"], maxGuests: 5 }
+                ],
+                coordinates: [34.847, 67.829]
+            },
+            {
+                id: 9,
+                name: "Kabul Executive Apartments",
+                city: "kabul",
+                address: "Wazir Akbar Khan, Kabul",
+                price: 200,
+                rating: 4.4,
+                stars: 4,
+                image: "https://images.unsplash.com/photo-1564501049418-3c27787d01e8?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Fully furnished apartments with kitchen facilities for extended stays.",
+                amenities: ["wifi", "parking", "ac", "kitchen", "laundry"],
+                type: "apartment",
+                rooms: [
+                    { type: "Studio Apartment", price: 200, features: ["Kitchenette", "Living Area", "Weekly Cleaning"], maxGuests: 2 },
+                    { type: "2-Bedroom Apartment", price: 350, features: ["2 Bedrooms", "Full Kitchen", "Living Room"], maxGuests: 4 }
+                ],
+                coordinates: [34.533, 69.183]
+            },
+            {
+                id: 10,
+                name: "Kandahar Plaza Hotel",
+                city: "kandahar",
+                address: "Airport Road, Kandahar",
+                price: 140,
+                rating: 4.1,
+                stars: 4,
+                image: "https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                description: "Modern hotel near Kandahar Airport with conference facilities.",
+                amenities: ["wifi", "parking", "gym", "restaurant", "ac", "breakfast", "pool"],
+                type: "hotel",
+                rooms: [
+                    { type: "Standard Room", price: 140, features: ["Double Bed", "Airport Transfer"], maxGuests: 2 },
+                    { type: "Business Suite", price: 220, features: ["King Bed", "Work Area", "Meeting Room Access"], maxGuests: 2 }
+                ],
+                coordinates: [31.505, 65.850]
+            }
+        ];
+
+        // Global Variables
+        let currentPage = 1;
+        const hotelsPerPage = 6;
+        let currentHotels = [];
+        let currentHotelId = null;
+        let selectedRoom = null;
+        let isGridView = true;
+
+        // Initialize Page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default dates
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            document.getElementById('checkinDate').min = today.toISOString().split('T')[0];
+            document.getElementById('checkinDate').value = today.toISOString().split('T')[0];
+            document.getElementById('checkoutDate').min = tomorrow.toISOString().split('T')[0];
+            document.getElementById('checkoutDate').value = tomorrow.toISOString().split('T')[0];
+            
+            // Load initial hotels
+            loadHotels();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Setup city tabs
+            setupCityTabs();
+            
+            // Setup price slider
+            setupPriceSlider();
+        });
+
+        function setupEventListeners() {
+            // Search form submission
+            document.getElementById('hotelSearchForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                performHotelSearch();
+            });
+            
+            // Check-in date change
+            document.getElementById('checkinDate').addEventListener('change', function() {
+                const checkin = new Date(this.value);
+                const checkout = new Date(checkin);
+                checkout.setDate(checkout.getDate() + 1);
+                document.getElementById('checkoutDate').min = checkout.toISOString().split('T')[0];
+                if (new Date(document.getElementById('checkoutDate').value) < checkout) {
+                    document.getElementById('checkoutDate').value = checkout.toISOString().split('T')[0];
+                }
+            });
+        }
+
+        function setupCityTabs() {
+            document.querySelectorAll('.city-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs
+                    document.querySelectorAll('.city-tab').forEach(t => t.classList.remove('active'));
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Filter hotels by city
+                    const city = this.getAttribute('data-city');
+                    filterHotelsByCity(city);
+                });
+            });
+        }
+
+        function setupPriceSlider() {
+            const priceSlider = document.getElementById('priceSlider');
+            const currentPrice = document.getElementById('currentPrice');
+            
+            priceSlider.addEventListener('input', function() {
+                currentPrice.textContent = `$${this.value}`;
+            });
+            
+            priceSlider.addEventListener('change', function() {
+                applyHotelFilters();
+            });
+        }
+
+        function loadHotels() {
+            const container = document.getElementById('hotelsContainer');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const loadMoreContainer = document.getElementById('loadMoreContainer');
+            
+            // Show loading
+            loadingIndicator.style.display = 'block';
+            container.innerHTML = '';
+            
+            // Simulate API delay
+            setTimeout(() => {
+                currentHotels = [...hotelsData];
+                displayHotels(currentHotels.slice(0, hotelsPerPage));
+                
+                // Update count
+                updateHotelsCount(currentHotels.length);
+                
+                // Hide loading
+                loadingIndicator.style.display = 'none';
+                
+                // Show load more if needed
+                if (currentHotels.length > hotelsPerPage) {
+                    loadMoreContainer.style.display = 'block';
+                } else {
+                    loadMoreContainer.style.display = 'none';
+                }
+                
+                currentPage = 1;
+            }, 800);
+        }
+
+        function displayHotels(hotels) {
+            const container = document.getElementById('hotelsContainer');
+            
+            hotels.forEach(hotel => {
+                const starRating = '★'.repeat(hotel.stars) + '☆'.repeat(5 - hotel.stars);
+                const amenitiesList = hotel.amenities.slice(0, 4).map(amenity => {
+                    const amenityNames = {
+                        'wifi': 'WiFi',
+                        'pool': 'Pool',
+                        'parking': 'Parking',
+                        'spa': 'Spa',
+                        'gym': 'Gym',
+                        'breakfast': 'Breakfast',
+                        'ac': 'AC',
+                        'restaurant': 'Restaurant'
+                    };
+                    return `<li>${amenityNames[amenity] || amenity}</li>`;
+                }).join('');
+                
+                const card = `
+                    <div class="col-md-${isGridView ? '6' : '12'} col-lg-${isGridView ? '4' : '12'} mb-4">
+                        <div class="hotel-card">
+                            <div class="position-relative">
+                                <img src="${hotel.image}" alt="${hotel.name}">
+                                <div class="hotel-badge">${hotel.stars}★ ${hotel.type.charAt(0).toUpperCase() + hotel.type.slice(1)}</div>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">${hotel.name}</h5>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div class="hotel-rating">
+                                        ${starRating} <span class="text-muted">(${hotel.rating})</span>
+                                    </div>
+                                    <div class="text-muted">
+                                        <i class="fas fa-map-marker-alt"></i> ${hotel.city.charAt(0).toUpperCase() + hotel.city.slice(1)}
+                                    </div>
+                                </div>
+                                <p class="card-text text-muted small mb-3">${hotel.address}</p>
+                                <p class="card-text">${hotel.description}</p>
+                                
+                                <ul class="hotel-features">
+                                    ${amenitiesList}
+                                    ${hotel.amenities.length > 4 ? '<li>+ More</li>' : ''}
+                                </ul>
+                                
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+                                    <div>
+                                        <span class="hotel-price">$${hotel.price}</span>
+                                        <small class="text-muted">/night</small>
+                                    </div>
+                                    <div>
+                                        <button class="btn btn-outline-primary btn-sm me-2" onclick="viewHotelDetails(${hotel.id})">
+                                            <i class="fas fa-eye"></i> Details
+                                        </button>
+                                        <button class="btn btn-primary btn-sm" onclick="startBooking(${hotel.id})">
+                                            <i class="fas fa-calendar-check"></i> Book Now
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                container.innerHTML += card;
+            });
+        }
+
+        function updateHotelsCount(count) {
+            document.getElementById('hotelsCount').textContent = `${count} Hotels Found`;
+        }
+
+        function performHotelSearch() {
+            const destination = document.getElementById('hotelDestination').value;
+            const checkin = document.getElementById('checkinDate').value;
+            const checkout = document.getElementById('checkoutDate').value;
+            const sortBy = document.getElementById('sortBy').value;
+            
+            // Filter by destination if selected
+            let filtered = hotelsData;
+            if (destination) {
+                filtered = filtered.filter(hotel => hotel.city === destination);
+            }
+            
+            // Sort the results
+            filtered = sortHotelsList(filtered, sortBy);
+            
+            // Display results
+            currentHotels = filtered;
+            displaySearchResults(filtered);
+            
+            // Update city tab if destination selected
+            if (destination) {
+                document.querySelectorAll('.city-tab').forEach(tab => {
+                    if (tab.getAttribute('data-city') === destination) {
+                        tab.click();
+                    }
+                });
+            }
+            
+            alert(`Searching hotels in ${destination || 'All Cities'} from ${checkin} to ${checkout}`);
+        }
+
+        function sortHotels(sortType) {
+            const sorted = sortHotelsList(currentHotels, sortType);
+            currentHotels = sorted;
+            displaySearchResults(sorted);
+        }
+
+        function sortHotelsList(hotels, sortType) {
+            const sorted = [...hotels];
+            switch(sortType) {
+                case 'price-low':
+                    return sorted.sort((a, b) => a.price - b.price);
+                case 'price-high':
+                    return sorted.sort((a, b) => b.price - a.price);
+                case 'rating':
+                    return sorted.sort((a, b) => b.rating - a.rating);
+                case 'stars':
+                    return sorted.sort((a, b) => b.stars - a.stars);
+                default:
+                    return sorted;
+            }
+        }
+
+        function filterHotelsByCity(city) {
+            let filtered = hotelsData;
+            if (city !== 'all') {
+                filtered = filtered.filter(hotel => hotel.city === city);
+            }
+            
+            // Apply other filters
+            filtered = applyAllFilters(filtered);
+            currentHotels = filtered;
+            displaySearchResults(filtered);
+        }
+
+        function applyHotelFilters() {
+            const filtered = applyAllFilters(hotelsData);
+            currentHotels = filtered;
+            displaySearchResults(filtered);
+        }
+
+        function applyAllFilters(hotels) {
+            // Price filter
+            const maxPrice = parseInt(document.getElementById('priceSlider').value);
+            let filtered = hotels.filter(hotel => hotel.price <= maxPrice);
+            
+            // Star rating filter
+            const selectedStars = Array.from(document.querySelectorAll('input[name="stars"]:checked'))
+                .map(cb => parseInt(cb.value));
+            if (selectedStars.length > 0) {
+                filtered = filtered.filter(hotel => selectedStars.includes(hotel.stars));
+            }
+            
+            // Amenities filter
+            const selectedAmenities = Array.from(document.querySelectorAll('input[name="amenities"]:checked'))
+                .map(cb => cb.value);
+            if (selectedAmenities.length > 0) {
+                filtered = filtered.filter(hotel => 
+                    selectedAmenities.every(amenity => hotel.amenities.includes(amenity))
+                );
+            }
+            
+            // Hotel type filter
+            const selectedTypes = Array.from(document.querySelectorAll('input[name="hotelType"]:checked'))
+                .map(cb => cb.value);
+            if (selectedTypes.length > 0) {
+                filtered = filtered.filter(hotel => selectedTypes.includes(hotel.type));
+            }
+            
+            return filtered;
+        }
+
+        function resetHotelFilters() {
+            // Reset price slider
+            document.getElementById('priceSlider').value = 500;
+            document.getElementById('currentPrice').textContent = '$500';
+            
+            // Reset checkboxes
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                if (cb.name === 'stars' && cb.value === '3') {
+                    cb.checked = true;
+                } else if (cb.name === 'amenities' && cb.value === 'breakfast') {
+                    cb.checked = true;
+                } else if (cb.name === 'hotelType' && cb.value === 'hotel') {
+                    cb.checked = true;
+                } else {
+                    cb.checked = false;
+                }
+            });
+            
+            // Reset city tab
+            document.querySelector('.city-tab[data-city="all"]').click();
+            
+            // Reload hotels
+            loadHotels();
+        }
+
+        function displaySearchResults(filteredHotels) {
+            const container = document.getElementById('hotelsContainer');
+            const loadMoreContainer = document.getElementById('loadMoreContainer');
+            
+            container.innerHTML = '';
+            displayHotels(filteredHotels.slice(0, hotelsPerPage * currentPage));
+            updateHotelsCount(filteredHotels.length);
+            
+            if (filteredHotels.length > hotelsPerPage * currentPage) {
+                loadMoreContainer.style.display = 'block';
+            } else {
+                loadMoreContainer.style.display = 'none';
+            }
+        }
+
+        function loadMoreHotels() {
+            currentPage++;
+            displayHotels(currentHotels.slice(0, hotelsPerPage * currentPage));
+            
+            if (currentHotels.length <= hotelsPerPage * currentPage) {
+                document.getElementById('loadMoreContainer').style.display = 'none';
+            }
+        }
+
+        function toggleView() {
+            isGridView = !isGridView;
+            const button = document.querySelector('button[onclick="toggleView()"]');
+            button.innerHTML = isGridView ? 
+                '<i class="fas fa-th-large"></i> Grid' : 
+                '<i class="fas fa-list"></i> List';
+            
+            // Refresh display
+            displaySearchResults(currentHotels);
+        }
+
+        function viewHotelDetails(hotelId) {
+            const hotel = hotelsData.find(h => h.id === hotelId);
+            if (!hotel) return;
+            
+            currentHotelId = hotelId;
+            document.getElementById('hotelModalTitle').textContent = hotel.name;
+            
+            const starRating = '★'.repeat(hotel.stars) + '☆'.repeat(5 - hotel.stars);
+            const amenitiesList = hotel.amenities.map(amenity => {
+                const amenityIcons = {
+                    'wifi': 'fa-wifi',
+                    'pool': 'fa-swimming-pool',
+                    'parking': 'fa-parking',
+                    'spa': 'fa-spa',
+                    'gym': 'fa-dumbbell',
+                    'breakfast': 'fa-utensils',
+                    'ac': 'fa-snowflake',
+                    'restaurant': 'fa-utensils',
+                    'kitchen': 'fa-utensils',
+                    'laundry': 'fa-tshirt'
+                };
+                const amenityNames = {
+                    'wifi': 'Free WiFi',
+                    'pool': 'Swimming Pool',
+                    'parking': 'Free Parking',
+                    'spa': 'Spa & Wellness',
+                    'gym': 'Fitness Center',
+                    'breakfast': 'Free Breakfast',
+                    'ac': 'Air Conditioning',
+                    'restaurant': 'Restaurant',
+                    'kitchen': 'Kitchen',
+                    'laundry': 'Laundry Service'
+                };
+                return `<li><i class="fas ${amenityIcons[amenity]}"></i> ${amenityNames[amenity] || amenity}</li>`;
+            }).join('');
+            
+            const roomsList = hotel.rooms.map(room => `
+                <div class="room-option" onclick="selectRoom(${hotelId}, ${hotel.rooms.indexOf(room)})">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="room-type">${room.type}</div>
+                            <div class="room-features">${room.features.join(' • ')}</div>
+                            <div class="small text-muted">Max guests: ${room.maxGuests}</div>
+                        </div>
+                        <div class="room-price">$${room.price}/night</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            const modalBody = document.getElementById('hotelModalBody');
+            modalBody.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <img src="${hotel.image}" class="img-fluid rounded mb-3" alt="${hotel.name}">
+                        <div class="d-flex gap-3 mb-3">
+                            <div class="flex-grow-1">
+                                <h6>Location</h6>
+                                <p class="mb-0"><i class="fas fa-map-marker-alt"></i> ${hotel.address}</p>
+                                <p class="mb-0"><i class="fas fa-city"></i> ${hotel.city.charAt(0).toUpperCase() + hotel.city.slice(1)}</p>
+                            </div>
+                            <div>
+                                <h6>Rating</h6>
+                                <div class="text-warning">${starRating}</div>
+                                <div class="small">${hotel.rating}/5.0</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5>Hotel Description</h5>
+                        <p>${hotel.description}</p>
+                        
+                        <h6 class="mt-4">Amenities</h6>
+                        <ul class="amenity-list">
+                            ${amenitiesList}
+                        </ul>
+                        
+                        <h6 class="mt-4">Available Rooms</h6>
+                        <div id="roomsList">
+                            ${roomsList}
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            <button class="btn btn-primary" onclick="startBooking(${hotelId})">
+                                <i class="fas fa-calendar-check"></i> Book Now
+                            </button>
+                            <button class="btn btn-outline-primary" onclick="showHotelMap()">
+                                <i class="fas fa-map-marked-alt"></i> View on Map
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('hotelDetailModal'));
+            modal.show();
+        }
+
+        function selectRoom(hotelId, roomIndex) {
+            // Remove selected class from all rooms
+            document.querySelectorAll('#roomsList .room-option').forEach(room => {
+                room.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked room
+            const rooms = document.querySelectorAll('#roomsList .room-option');
+            if (rooms[roomIndex]) {
+                rooms[roomIndex].classList.add('selected');
+                selectedRoom = roomIndex;
+            }
+        }
+
+        function startBooking(hotelId) {
+            const hotel = hotelsData.find(h => h.id === hotelId);
+            if (!hotel) return;
+            
+            currentHotelId = hotelId;
+            selectedRoom = null;
+            
+            // Show booking modal
+            showBookingStep(1);
+        }
+
+        function showBookingStep(step) {
+            const hotel = hotelsData.find(h => h.id === currentHotelId);
+            if (!hotel) return;
+            
+            let stepContent = '';
+            
+            switch(step) {
+                case 1:
+                    stepContent = showRoomSelectionStep(hotel);
+                    break;
+                case 2:
+                    stepContent = showGuestDetailsStep(hotel);
+                    break;
+                case 3:
+                    stepContent = showPaymentStep(hotel);
+                    break;
+                case 4:
+                    stepContent = showConfirmationStep(hotel);
+                    break;
+            }
+            
+            document.getElementById('bookingModalBody').innerHTML = `
+                <div class="booking-progress">
+                    <div class="progress-step ${step >= 1 ? 'active' : ''}">
+                        <div class="step-number">1</div>
+                        <div class="step-label">Select Room</div>
+                    </div>
+                    <div class="progress-step ${step >= 2 ? 'active' : ''}">
+                        <div class="step-number">2</div>
+                        <div class="step-label">Guest Details</div>
+                    </div>
+                    <div class="progress-step ${step >= 3 ? 'active' : ''}">
+                        <div class="step-number">3</div>
+                        <div class="step-label">Payment</div>
+                    </div>
+                    <div class="progress-step ${step >= 4 ? 'active' : ''}">
+                        <div class="step-number">4</div>
+                        <div class="step-label">Confirmation</div>
+                    </div>
+                </div>
+                ${stepContent}
+            `;
+            
+            const modal = new bootstrap.Modal(document.getElementById('bookingModal'));
+            modal.show();
+        }
+
+        function showRoomSelectionStep(hotel) {
+            const roomsList = hotel.rooms.map((room, index) => `
+                <div class="room-option ${selectedRoom === index ? 'selected' : ''}" onclick="selectBookingRoom(${index})">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="room-type">${room.type}</div>
+                            <div class="room-features">${room.features.join(' • ')}</div>
+                            <div class="small text-muted">Max guests: ${room.maxGuests}</div>
+                        </div>
+                        <div class="room-price">$${room.price}/night</div>
+                    </div>
+                </div>
+            `).join('');
+            
+            return `
+                <h5>Select Room Type</h5>
+                <p class="text-muted mb-4">${hotel.name} - ${hotel.city.charAt(0).toUpperCase() + hotel.city.slice(1)}</p>
+                
+                <div class="mb-4">
+                    ${roomsList}
+                </div>
+                
+                <div class="d-flex justify-content-between">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-primary" onclick="goToStep(2)" ${selectedRoom === null ? 'disabled' : ''}>
+                        Continue to Guest Details <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function selectBookingRoom(roomIndex) {
+            selectedRoom = roomIndex;
+            showBookingStep(1); // Refresh step 1
+        }
+
+        function showGuestDetailsStep(hotel) {
+            const checkin = document.getElementById('checkinDate').value;
+            const checkout = document.getElementById('checkoutDate').value;
+            const nights = Math.ceil((new Date(checkout) - new Date(checkin)) / (1000 * 60 * 60 * 24));
+            const room = hotel.rooms[selectedRoom];
+            const totalPrice = room.price * nights;
+            
+            return `
+                <h5>Guest Information</h5>
+                <div class="alert alert-info mb-4">
+                    <strong>Booking Summary:</strong><br>
+                    Hotel: ${hotel.name}<br>
+                    Room: ${room.type}<br>
+                    Dates: ${checkin} to ${checkout} (${nights} nights)<br>
+                    Total: $${totalPrice}
+                </div>
+                
+                <form id="guestForm">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label>Full Name *</label>
+                            <input type="text" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label>Email *</label>
+                            <input type="email" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label>Phone Number *</label>
+                            <input type="tel" class="form-control" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label>Nationality</label>
+                            <input type="text" class="form-control" value="Afghan">
+                        </div>
+                        <div class="col-md-12">
+                            <label>Special Requests</label>
+                            <textarea class="form-control" rows="3" placeholder="Any special requirements?"></textarea>
+                        </div>
+                    </div>
+                </form>
+                
+                <div class="d-flex justify-content-between mt-4">
+                    <button class="btn btn-secondary" onclick="goToStep(1)">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button class="btn btn-primary" onclick="validateGuestForm()">
+                        Continue to Payment <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function validateGuestForm() {
+            const form = document.getElementById('guestForm');
+            if (form.checkValidity()) {
+                goToStep(3);
+            } else {
+                form.reportValidity();
+            }
+        }
+
+        function showPaymentStep(hotel) {
+            const checkin = document.getElementById('checkinDate').value;
+            const checkout = document.getElementById('checkoutDate').value;
+            const nights = Math.ceil((new Date(checkout) - new Date(checkin)) / (1000 * 60 * 60 * 24));
+            const room = hotel.rooms[selectedRoom];
+            const totalPrice = room.price * nights;
+            const tax = totalPrice * 0.10; // 10% tax
+            const grandTotal = totalPrice + tax;
+            
+            return `
+                <h5>Payment Details</h5>
+                <div class="alert alert-info mb-4">
+                    <strong>Payment Summary:</strong><br>
+                    Room Price: $${room.price} × ${nights} nights = $${totalPrice}<br>
+                    Tax (10%): $${tax.toFixed(2)}<br>
+                    <strong>Grand Total: $${grandTotal.toFixed(2)}</strong>
+                </div>
+                
+                <form id="paymentForm">
+                    <div class="mb-3">
+                        <label>Card Number *</label>
+                        <input type="text" class="form-control" placeholder="1234 5678 9012 3456" required>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label>Expiry Date *</label>
+                            <input type="text" class="form-control" placeholder="MM/YY" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label>CVV *</label>
+                            <input type="text" class="form-control" placeholder="123" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label>Cardholder Name *</label>
+                        <input type="text" class="form-control" required>
+                    </div>
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="saveCard">
+                        <label class="form-check-label" for="saveCard">
+                            Save card for future payments
+                        </label>
+                    </div>
+                </form>
+                
+                <div class="d-flex justify-content-between">
+                    <button class="btn btn-secondary" onclick="goToStep(2)">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </button>
+                    <button class="btn btn-primary" onclick="processPayment()">
+                        <i class="fas fa-lock"></i> Pay $${grandTotal.toFixed(2)}
+                    </button>
+                </div>
+            `;
+        }
+
+        function processPayment() {
+            const form = document.getElementById('paymentForm');
+            if (form.checkValidity()) {
+                // Simulate payment processing
+                setTimeout(() => {
+                    goToStep(4);
+                }, 1500);
+            } else {
+                form.reportValidity();
+            }
+        }
+
+        function showConfirmationStep(hotel) {
+            const checkin = document.getElementById('checkinDate').value;
+            const checkout = document.getElementById('checkoutDate').value;
+            const room = hotel.rooms[selectedRoom];
+            
+            return `
+                <div class="text-center py-4">
+                    <div class="mb-4">
+                        <i class="fas fa-check-circle" style="font-size: 4rem; color: #28a745;"></i>
+                    </div>
+                    <h4 class="text-success">Booking Confirmed!</h4>
+                    <p class="text-muted mb-4">Your booking has been successfully completed.</p>
+                    
+                    <div class="alert alert-success mb-4 text-start">
+                        <strong>Booking Details:</strong><br>
+                        <strong>Booking ID:</strong> HUM-${Date.now().toString().slice(-8)}<br>
+                        <strong>Hotel:</strong> ${hotel.name}<br>
+                        <strong>Room:</strong> ${room.type}<br>
+                        <strong>Check-in:</strong> ${checkin} (from 14:00)<br>
+                        <strong>Check-out:</strong> ${checkout} (until 12:00)<br>
+                        <strong>Address:</strong> ${hotel.address}<br>
+                        <br>
+                        A confirmation email has been sent to your registered email address.
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" onclick="printBooking()">
+                            <i class="fas fa-print"></i> Print Confirmation
+                        </button>
+                        <button class="btn btn-outline-primary" data-bs-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function goToStep(step) {
+            showBookingStep(step);
+        }
+
+        function printBooking() {
+            alert('Booking confirmation sent to printer!');
+            // In real app: window.print();
+        }
+
+        function showHotelMap() {
+            const hotel = hotelsData.find(h => h.id === currentHotelId) || hotelsData[0];
+            alert(`Showing ${hotel.name} on map\nCoordinates: ${hotel.coordinates.join(', ')}\n\nIn a real app, this would open an interactive map.`);
+        }
+    </script>
+</body>
+</html>
